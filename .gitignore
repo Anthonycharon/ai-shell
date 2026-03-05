@@ -1,0 +1,19 @@
+# Binaries
+ai-shell
+ai-shell.exe
+ai
+ai.exe
+*.exe
+
+# Environment
+.env
+
+# Go
+go.sum
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

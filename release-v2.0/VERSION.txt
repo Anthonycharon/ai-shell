@@ -1,0 +1,89 @@
+========================================
+  ai-shell Version Information
+========================================
+
+Version: v2.0.0
+Release Date: 2026-03-04
+Build: Release
+File Size: 8.6MB
+
+========================================
+  What's New in v2.0
+========================================
+
+✨ Smart Caching System
+   - Auto-cache frequently used commands
+   - 85% similarity matching
+   - Instant response for cached commands
+
+🔄 Auto-Retry Feature
+   - Failed commands automatically corrected
+   - Up to 3 retry attempts
+   - Error messages sent to LLM for fixing
+
+📜 History Tracking
+   - All commands logged with results
+   - Beautiful table display
+   - Easy to review past actions
+
+🎨 Beautiful Output
+   - Colorful interface
+   - Emoji indicators
+   - Progress notifications
+
+========================================
+  System Requirements
+========================================
+
+Operating System:
+  - Windows 10/11
+  - macOS 10.15+
+  - Linux (any modern distribution)
+
+Required:
+  - Valid LLM API Key
+  - Internet connection (for first-time commands)
+
+========================================
+  Installation
+========================================
+
+Windows:
+  1. Run install.ps1
+  2. Enter API configuration
+  3. Restart terminal
+
+macOS/Linux:
+  1. Copy ai to /usr/local/bin/
+  2. Set environment variables
+  3. Restart terminal
+
+========================================
+  Quick Start
+========================================
+
+Basic usage:
+  ai list files in current directory
+  ai show system memory usage
+
+New features:
+  ai cache --stats
+  ai history
+  ai --help
+
+========================================
+  Support
+========================================
+
+Documentation: README.md
+Quick Start: QUICKSTART.md
+Changelog: CHANGELOG.md
+
+========================================
+  License
+========================================
+
+MIT License
+See LICENSE file for details
+
+========================================
