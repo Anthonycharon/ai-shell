@@ -14,20 +14,31 @@ import (
 )
 
 func main() {
+	// 初始化美观模式（检查命令行参数）
+	initBeautyMode()
+
 	// 解析命令行参数
 	if len(os.Args) < 2 {
 		printHelp()
 		os.Exit(1)
 	}
 
+	// 过滤掉美观模式参数，获取实际命令
+	args := filterBeautyArgs(os.Args[1:])
+
+	if len(args) == 0 {
+		printHelp()
+		os.Exit(1)
+	}
+
 	// 处理子命令
-	command := os.Args[1]
+	command := args[0]
 	switch command {
 	case "history":
-		handleHistory()
+		handleHistoryWithArgs(args)
 		return
 	case "cache":
-		handleCache()
+		handleCacheWithArgs(args)
 		return
 	case "--help", "-h":
 		printHelp()
@@ -35,8 +46,23 @@ func main() {
 	}
 
 	// 正常命令执行流程
-	userInput := strings.Join(os.Args[1:], " ")
+	userInput := strings.Join(args, " ")
+	executeCommandFlow(userInput)
+}
 
+// filterBeautyArgs 过滤掉美观模式参数，返回实际参数
+func filterBeautyArgs(args []string) []string {
+	var filtered []string
+	for _, arg := range args {
+		if arg != "-beauty" && arg != "-b" && arg != "--beauty" {
+			filtered = append(filtered, arg)
+		}
+	}
+	return filtered
+}
+
+// executeCommandFlow 执行命令生成流程
+func executeCommandFlow(userInput string) {
 	// 初始化存储
 	storage, err := NewStorage()
 	if err != nil {
@@ -69,19 +95,19 @@ func main() {
 		fmt.Println("Cancelled. Generating new command...")
 	}
 
-	// 调用LLM生成命令
+	// 调用 LLM 生成命令
 	printProgress("Calling LLM API")
 	messages := buildPrompt(osType, shell, userInput)
-	command, err = callLLM(messages)
+	generatedCmd, err := callLLM(messages)
 	if err != nil {
 		printError(fmt.Sprintf("LLM API error: %v", err))
 		os.Exit(1)
 	}
-	command = cleanCommand(command)
+	generatedCmd = cleanCommand(generatedCmd)
 
 	// 显示命令并确认
 	fmt.Println("\n" + colorCyan + "Generated command:" + colorReset)
-	displayCommand(command)
+	displayCommand(generatedCmd)
 
 	if !confirmExecution() {
 		fmt.Println("Cancelled")
@@ -90,33 +116,38 @@ func main() {
 
 	// 执行命令（带重试）
 	printProgress("Executing command")
-	exitCode, errMsg, err := executeWithRetry(userInput, command, shell, 3)
+	exitCode, errMsg, err := executeWithRetry(userInput, generatedCmd, shell, 3)
 
 	// 保存结果
 	if err == nil && exitCode == 0 {
-		storage.SaveToCache(userInput, command, true)
+		storage.SaveToCache(userInput, generatedCmd, true)
 		printSuccess("Command executed successfully")
 	} else {
-		storage.SaveToCache(userInput, command, false)
+		storage.SaveToCache(userInput, generatedCmd, false)
 		printError("Command execution failed")
 	}
 
-	storage.SaveToHistory(userInput, command, exitCode, errMsg)
+	storage.SaveToHistory(userInput, generatedCmd, exitCode, errMsg)
 
 	if err != nil {
 		os.Exit(1)
 	}
 }
 
-// handleHistory 处理history子命令
+// handleHistory 处理 history 子命令
 func handleHistory() {
+	handleHistoryWithArgs(os.Args[1:])
+}
+
+// handleHistoryWithArgs 处理 history 子命令（带参数）
+func handleHistoryWithArgs(args []string) {
 	storage, err := NewStorage()
 	if err != nil {
 		printError(fmt.Sprintf("Failed to initialize storage: %v", err))
 		os.Exit(1)
 	}
 
-	if len(os.Args) > 2 && os.Args[2] == "--clear" {
+	if len(args) > 1 && args[1] == "--clear" {
 		if err := storage.ClearHistory(); err != nil {
 			printError(fmt.Sprintf("Failed to clear history: %v", err))
 			os.Exit(1)
@@ -125,7 +156,7 @@ func handleHistory() {
 		return
 	}
 
-	history, err := storage.GetHistory(50) // 显示最近50条
+	history, err := storage.GetHistory(50) // 显示最近 50 条
 	if err != nil {
 		printError(fmt.Sprintf("Failed to load history: %v", err))
 		os.Exit(1)
@@ -134,20 +165,25 @@ func handleHistory() {
 	printHistory(history)
 }
 
-// handleCache 处理cache子命令
+// handleCache 处理 cache 子命令
 func handleCache() {
+	handleCacheWithArgs(os.Args[1:])
+}
+
+// handleCacheWithArgs 处理 cache 子命令（带参数）
+func handleCacheWithArgs(args []string) {
 	storage, err := NewStorage()
 	if err != nil {
 		printError(fmt.Sprintf("Failed to initialize storage: %v", err))
 		os.Exit(1)
 	}
 
-	if len(os.Args) < 3 {
+	if len(args) < 2 {
 		printError("Usage: ai cache --stats | --clear")
 		os.Exit(1)
 	}
 
-	switch os.Args[2] {
+	switch args[1] {
 	case "--stats":
 		totalCommands, totalUses, err := storage.GetCacheStats()
 		if err != nil {
@@ -174,7 +210,7 @@ func detectOS() string {
 	return runtime.GOOS
 }
 
-// detectShell 检测当前Shell环境
+// detectShell 检测当前 Shell 环境
 func detectShell() string {
 	if runtime.GOOS == "windows" {
 		comspec := os.Getenv("COMSPEC")
@@ -191,26 +227,26 @@ func detectShell() string {
 	return parts[len(parts)-1]
 }
 
-// Message LLM消息结构
+// Message LLM 消息结构
 type Message struct {
 	Role    string `json:"role"`
 	Content string `json:"content"`
 }
 
-// LLMRequest LLM请求结构
+// LLMRequest LLM 请求结构
 type LLMRequest struct {
 	Model    string    `json:"model"`
 	Messages []Message `json:"messages"`
 }
 
-// LLMResponse LLM响应结构
+// LLMResponse LLM 响应结构
 type LLMResponse struct {
 	Choices []struct {
 		Message Message `json:"message"`
 	} `json:"choices"`
 }
 
-// buildPrompt 构建发送给LLM的Prompt
+// buildPrompt 构建发送给 LLM 的 Prompt
 func buildPrompt(osType, shell, userInput string) []Message {
 	systemPrompt := fmt.Sprintf(`You are a world-class command-line expert and system administrator.
 User's OS: %s, Shell: %s.
@@ -218,7 +254,7 @@ Please provide the most concise and efficient command based on the user's natura
 
 【STRICT RULES】:
 1. **Return ONLY the command itself**, no extra characters.
-2. **DO NOT** use Markdown code blocks (no `+"```bash"+` or `+"```"+`).
+2. **DO NOT** use Markdown code blocks (no ` + "```bash" + ` or ` + "```" + `).
 3. **DO NOT** include any explanations, greetings, or warnings.
 4. If multiple commands are needed, use && or ; to connect them.`, osType, shell)
 
@@ -228,7 +264,7 @@ Please provide the most concise and efficient command based on the user's natura
 	}
 }
 
-// callLLM 调用LLM API
+// callLLM 调用 LLM API
 func callLLM(messages []Message) (string, error) {
 	apiKey := os.Getenv("AI_SHELL_API_KEY")
 	if apiKey == "" {
@@ -319,7 +355,7 @@ func confirmExecution() bool {
 	return input == "y" || input == "yes"
 }
 
-// executeCommand 执行Shell命令（保留用于兼容）
+// executeCommand 执行 Shell 命令（保留用于兼容）
 func executeCommand(command, shell string) error {
 	var cmd *exec.Cmd
 
