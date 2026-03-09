@@ -1,0 +1,16 @@
+ai-shell v3.0.0
+Release Date: 2026-03-09
+
+What's New in v3.0:
+- Configuration file support (~/.ai_shell_config.json)
+- Command editing (press 'e' to edit before execute)
+- Conversation context memory (multi-turn dialogue)
+- ai config command for configuration management
+
+Files:
+- ai.exe - Main executable
+- install.ps1 - Installation script
+- README_CN.md - Chinese documentation
+- QUICKSTART.md - Quick start guide
+- CHANGELOG.md - Version history
+- LICENSE - MIT License
