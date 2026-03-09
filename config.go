@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"unicode/utf8"
 )
 
 // Config 配置结构
@@ -58,6 +60,18 @@ func (cm *ConfigManager) Load() (*Config, error) {
 			return cm.config, nil
 		}
 		return nil, err
+	}
+
+	// 去除 UTF-8 BOM（Windows PowerShell Out-File 默认会写入 BOM）
+	data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
+	// 也检查 UTF-16 LE BOM（PowerShell 的默认编码）
+	if !utf8.Valid(data) && len(data) >= 2 && data[0] == 0xff && data[1] == 0xfe {
+		// UTF-16 LE 转 UTF-8
+		utf16le := data[2:]
+		utf8Bytes, err := decodeUTF16LE(utf16le)
+		if err == nil {
+			data = utf8Bytes
+		}
 	}
 
 	var config Config
@@ -223,4 +237,19 @@ func maskString(s string) string {
 		return "****"
 	}
 	return s[:4] + "****" + s[len(s)-4:]
+}
+
+// decodeUTF16LE 将 UTF-16 LE 字节解码为 UTF-8
+func decodeUTF16LE(data []byte) ([]byte, error) {
+	if len(data)%2 != 0 {
+		return nil, fmt.Errorf("invalid UTF-16 LE data")
+	}
+
+	var runes []rune
+	for i := 0; i < len(data); i += 2 {
+		r := rune(data[i]) | (rune(data[i+1]) << 8)
+		runes = append(runes, r)
+	}
+
+	return []byte(string(runes)), nil
 }

@@ -1,4 +1,4 @@
-# Quick Start Guide - ai-shell v2.0
+# Quick Start Guide - ai-shell v3.0
 
 ## 🚀 5-Minute Setup
 
@@ -16,11 +16,17 @@ When prompted, enter:
 1. API Key (Required)
    Enter API Key: sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
-2. API URL (Optional, press Enter for OpenAI)
+2. API URL (Optional, press Enter for DeepSeek)
    Enter API URL: [press Enter or paste URL]
 
 3. Model Name (Optional, press Enter for auto-detect)
    Enter Model Name: [press Enter or type model name]
+
+4. Beauty Mode (Optional)
+   Enable beautiful output mode? (y/N): y
+
+5. Editor (Optional)
+   Enter default editor: vim
 ```
 
 ### Step 3: Restart Terminal
@@ -59,9 +65,31 @@ ai show recent commits
 ai create new branch
 ```
 
+### Multi-turn Conversation (New!)
+```bash
+# First turn
+ai create a directory named test
+
+# Second turn (AI remembers context)
+ai create a file inside it
+# AI knows "it" = test directory
+
+# Third turn
+ai list files in it
+# AI still remembers context
+```
+
 ---
 
 ## 🎯 New Features Quick Reference
+
+### Configuration Management (v3.0 New!)
+```bash
+ai config show              # View current configuration
+ai config set model gpt-4   # Change model
+ai config set beauty_mode true  # Enable beauty mode
+ai config init              # Re-run interactive setup
+```
 
 ### Cache Management
 ```bash
@@ -75,6 +103,24 @@ ai history          # View command history
 ai history --clear  # Clear history
 ```
 
+### Conversation Management (v3.0 New!)
+```bash
+ai conversation --show    # View recent conversations
+ai conversation --clear   # Clear conversation context
+```
+
+### Command Editing (v3.0 New!)
+```bash
+ai create a test file
+# When prompted, press 'e' to edit the generated command
+```
+
+### Beauty Mode
+```bash
+ai -b list files       # Enable beautiful output
+ai --beauty show memory
+```
+
 ### Help
 ```bash
 ai --help          # Show help message
@@ -84,18 +130,18 @@ ai --help          # Show help message
 
 ## 🔑 API Configuration Examples
 
-### OpenAI
-```
-API Key: sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-API URL: https://api.openai.com/v1/chat/completions
-Model: gpt-3.5-turbo
-```
-
 ### DeepSeek (Recommended - Cost-effective)
 ```
 API Key: sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 API URL: https://api.deepseek.com/chat/completions
 Model: deepseek-chat
+```
+
+### OpenAI
+```
+API Key: sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+API URL: https://api.openai.com/v1/chat/completions
+Model: gpt-3.5-turbo
 ```
 
 ### Qwen
@@ -127,6 +173,19 @@ Model: qwen-turbo
    ai history
    ```
 
+5. **Multi-turn Conversation**: AI remembers context
+   ```bash
+   ai create a directory named project
+   ai create a README inside it    # "it" = project
+   ai add a src folder inside it   # Still remembers
+   ```
+
+6. **Edit Commands**: Press 'e' to edit before execution
+   ```bash
+   ai create a file named test.txt
+   # Press 'e' to modify the generated command
+   ```
+
 ---
 
 ## 🐛 Troubleshooting
@@ -134,17 +193,19 @@ Model: qwen-turbo
 ### "Command not found"
 ```bash
 # Check if ai is in PATH
-where ai
+where ai      # Windows
+which ai      # Linux/macOS
 
-# If not found, re-run install.ps1
+# If not found, re-run install script
 ```
 
 ### "API Key not set"
 ```bash
-# Check environment variable
-echo %AI_SHELL_API_KEY%
+# Check configuration
+ai config show
 
-# If empty, re-run install.ps1
+# Re-run interactive setup
+ai config init
 ```
 
 ### "API call failed"
@@ -152,14 +213,23 @@ echo %AI_SHELL_API_KEY%
 - Verify API Key is correct
 - Check API URL format
 
+### Config file parsing error (Windows)
+```bash
+# If you see "invalid character" error, the config file may have BOM
+# Delete and recreate the config file:
+del %USERPROFILE%\.ai_shell_config.json
+ai config init
+```
+
 ---
 
 ## 📚 More Information
 
-- Full documentation: `README.md`
+- Full documentation: `README_CN.md`
+- Linux installation: `linux/LINUX-INSTALL.md`
 - Changelog: `CHANGELOG.md`
 - License: `LICENSE`
 
 ---
 
-**Need Help?** Check the FAQ section in README.md
+**Need Help?** Check the FAQ section in README_CN.md

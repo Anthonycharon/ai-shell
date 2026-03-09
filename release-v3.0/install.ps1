@@ -98,7 +98,7 @@ Write-Host "5. Default Editor (Optional, press Enter for system default)" -Foreg
 Write-Host "   Examples: notepad, vim, code, nano" -ForegroundColor Gray
 $editor = Read-Host "   Enter editor command"
 
-# Save configuration to JSON file
+# Save configuration to JSON file (使用 NoNewline 避免写入 BOM)
 $homeDir = [Environment]::GetEnvironmentVariable("USERPROFILE")
 $configDir = "$homeDir\.ai_shell"
 $configFile = "$homeDir\.ai_shell_config.json"
@@ -115,7 +115,8 @@ $configJson = @{
     editor = $editor
 } | ConvertTo-Json
 
-$configJson | Out-File -FilePath $configFile -Encoding utf8 -Force
+# 使用 -NoNewline 参数避免写入 BOM
+$configJson | Out-File -FilePath $configFile -Encoding utf8 -NoNewline -Force
 Write-Host ""
 Write-Host "Configuration saved to: $configFile" -ForegroundColor Green
 

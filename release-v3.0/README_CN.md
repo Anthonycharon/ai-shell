@@ -212,21 +212,79 @@ Edited command: echo. > test.txt
 
 ---
 
-## 💬 上下文记忆示例
+## 💬 多轮对话使用指南
+
+### 自动上下文记忆
+
+v3.0 的上下文记忆功能是**自动启用**的，无需特殊操作。系统会自动保留最近 5 轮对话并传递给 LLM。
+
+### 基本示例
 
 ```bash
 # 第一轮对话
 $ ai create a directory named test
 ✅ 命令执行成功
 
-# 第二轮对话（自动记住上下文）
+# 第二轮对话（AI 自动记住上下文）
 $ ai create a file inside it
 # AI 知道"it"指的是 test 目录
 ✅ 命令执行成功
 
-# 查看对话历史
-$ ai conversation --show
+# 第三轮对话
+$ ai list files in it
+# AI 仍然知道"it"指的是 test 目录
+✅ 命令执行成功
 ```
+
+### 完整场景示例
+
+```bash
+# 场景：创建一个项目结构
+
+$ ai create a directory named myproject
+✅ 命令执行成功
+
+$ ai create a README.md file inside it
+# AI 知道"it"=myproject
+✅ 命令执行成功
+
+$ ai create a src folder inside it
+✅ 命令执行成功
+
+$ ai list all files in it
+# 输出：myproject/README.md, myproject/src/
+✅ 命令执行成功
+```
+
+### 相关命令
+
+```bash
+# 查看对话历史（最近 20 条）
+ai conversation --show
+
+# 清空对话上下文
+ai conversation --clear
+
+# 带美观模式的多轮对话
+ai -b create a directory named project
+ai -b create a README file inside it
+ai -b add a src folder
+```
+
+### 技术细节
+
+| 项目 | 说明 |
+|-----|------|
+| **上下文范围** | 最近 5 轮成功执行的对话 |
+| **存储位置** | `~/.ai_shell/conversation.json` |
+| **传递格式** | user/assistant 交替的消息格式 |
+| **自动清理** | 超过 20 条记录时自动清理最早的记录 |
+
+### 注意事项
+
+- 上下文记忆依赖于命令的**成功执行**
+- 如果命令执行失败或被取消，该轮对话不会被记录
+- 使用 `ai conversation --clear` 可以手动清空上下文
 
 ---
 
