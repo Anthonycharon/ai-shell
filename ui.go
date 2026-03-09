@@ -244,6 +244,10 @@ Usage:
   ai history --clear                 Clear command history
   ai cache --stats                   Show cache statistics
   ai cache --clear                   Clear command cache
+  ai config show                     Show current configuration
+  ai config set <key> <value>        Set a config value
+  ai conversation --show             Show recent conversations
+  ai conversation --clear            Clear conversation context
   ai --help                          Show this help message
   ai -beauty, -b                     Enable beautiful output mode
 
@@ -258,6 +262,8 @@ Features:
   [RETRY] Auto-retry - Failed commands are automatically corrected
   [HISTORY] History tracking - All commands are logged for review
   [UI] Beautiful output - Colorful and easy-to-read interface (use -beauty to enable)
+  [CONFIG] Configuration management - Manage API key, model, and settings
+  [CONTEXT] Conversation context - Multi-turn dialogue with context memory
 `
 		fmt.Println(help)
 		return
@@ -273,6 +279,10 @@ Features:
 ║    ai history --clear                Clear history           ║
 ║    ai cache --stats                  Show cache stats        ║
 ║    ai cache --clear                  Clear cache             ║
+║    ai config show                    Show configuration      ║
+║    ai config set <key> <value>     Set config value          ║
+║    ai conversation --show          Show conversations        ║
+║    ai conversation --clear         Clear conversation ctx    ║
 ║    ai --help                         Show this help          ║
 ║    ai -beauty, -b                    Enable beautiful mode   ║
 ╠══════════════════════════════════════════════════════════════╣
@@ -287,6 +297,8 @@ Features:
 ║    ` + emojiRetry + ` Auto-retry       - Failed commands corrected         ║
 ║    ` + emojiHistory + ` History tracking - All commands logged               ║
 ║    ` + emojiStar + ` Beautiful output  - Colorful interface (-beauty)      ║
+║    ` + emojiStar + ` Config management - API key, model, settings          ║
+║    ` + emojiStar + ` Context memory    - Multi-turn conversation           ║
 ╚══════════════════════════════════════════════════════════════╝
 `
 	fmt.Println(colorCyan + help + colorReset)

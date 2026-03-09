@@ -27,11 +27,20 @@ type HistoryEntry struct {
 	ExecutedAt   time.Time `json:"executed_at"`
 }
 
+// ConversationEntry 对话记录条目（用于上下文记忆）
+type ConversationEntry struct {
+	UserInput    string    `json:"user_input"`
+	GeneratedCmd string    `json:"generated_cmd"`
+	Executed     bool      `json:"executed"`
+	Timestamp    time.Time `json:"timestamp"`
+}
+
 // Storage 存储管理器
 type Storage struct {
-	dataDir     string
-	cacheFile   string
-	historyFile string
+	dataDir           string
+	cacheFile         string
+	historyFile       string
+	conversationFile  string
 }
 
 // NewStorage 创建存储管理器
@@ -47,9 +56,10 @@ func NewStorage() (*Storage, error) {
 	}
 
 	return &Storage{
-		dataDir:     dataDir,
-		cacheFile:   filepath.Join(dataDir, "cache.json"),
-		historyFile: filepath.Join(dataDir, "history.json"),
+		dataDir:          dataDir,
+		cacheFile:        filepath.Join(dataDir, "cache.json"),
+		historyFile:      filepath.Join(dataDir, "history.json"),
+		conversationFile: filepath.Join(dataDir, "conversation.json"),
 	}, nil
 }
 
@@ -304,4 +314,73 @@ func max(a, b int) int {
 		return a
 	}
 	return b
+}
+
+// SaveConversation 保存对话记录
+func (s *Storage) SaveConversation(userInput, generatedCmd string, executed bool) error {
+	conversations, err := s.loadConversations()
+	if err != nil {
+		conversations = []ConversationEntry{}
+	}
+
+	conversations = append(conversations, ConversationEntry{
+		UserInput:    userInput,
+		GeneratedCmd: generatedCmd,
+		Executed:     executed,
+		Timestamp:    time.Now(),
+	})
+
+	// 限制对话数量（最多 20 条，用于上下文记忆）
+	if len(conversations) > 20 {
+		conversations = conversations[len(conversations)-20:]
+	}
+
+	return s.saveConversations(conversations)
+}
+
+// GetRecentConversations 获取最近 N 轮对话
+func (s *Storage) GetRecentConversations(limit int) ([]ConversationEntry, error) {
+	conversations, err := s.loadConversations()
+	if err != nil {
+		return nil, err
+	}
+
+	if limit > 0 && len(conversations) > limit {
+		return conversations[len(conversations)-limit:], nil
+	}
+
+	return conversations, nil
+}
+
+// ClearConversations 清空对话记录
+func (s *Storage) ClearConversations() error {
+	return os.Remove(s.conversationFile)
+}
+
+// loadConversations 加载对话记录
+func (s *Storage) loadConversations() ([]ConversationEntry, error) {
+	data, err := os.ReadFile(s.conversationFile)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return []ConversationEntry{}, nil
+		}
+		return nil, err
+	}
+
+	var conversations []ConversationEntry
+	if err := json.Unmarshal(data, &conversations); err != nil {
+		return nil, err
+	}
+
+	return conversations, nil
+}
+
+// saveConversations 保存对话记录
+func (s *Storage) saveConversations(conversations []ConversationEntry) error {
+	data, err := json.Marshal(conversations)
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(s.conversationFile, data, 0644)
 }
